@@ -1,1 +1,178 @@
-tutorials/01_basic_llm_calls/.env
+# ===========================================
+# OneStop-AI-Suite .gitignore
+# Prevents accidental exposure of secrets and sensitive files
+# ===========================================
+
+# --- Environment & Secrets ---
+.env
+.env.local
+.env.*.local
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.crt
+
+# API keys and secrets (any file containing these patterns)
+*secret*
+*credential*
+*api_key*
+*apikey*
+*access_token*
+*private_key*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env/
+
+# Poetry / pipenv
+poetry.lock
+Pipfile.lock
+
+# --- IDE & Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints/
+*.ipynb~
+
+# --- Vector Databases & Local Data ---
+chroma_db/
+*.chroma/
+faiss_index/
+*.faiss
+*.pkl
+*.pickle
+knowledge_base/
+!knowledge_base/.gitkeep
+data/
+!data/.gitkeep
+uploads/
+!uploads/.gitkeep
+
+# --- Logs & Outputs ---
+logs/
+*.log
+*.out
+*.err
+output/
+results/
+*.jsonl
+
+# --- Model Files (Large) ---
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+model/
+models/
+*.model
+
+# --- Cache ---
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage/
+htmlcov/
+.tox/
+.hypothesis/
+
+# --- OS ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Docker ---
+.dockerignore
+docker-compose.override.yml
+
+# --- CI/CD ---
+.github/workflows/*.yml~
+.gitlab-ci.yml~
+
+# --- Local Config ---
+*.local.yml
+*.local.yaml
+local_settings.py
+
+# --- Backup ---
+*.bak
+*.backup
+*.orig
+
+# --- Temporary ---
+tmp/
+temp/
+*.tmp
+*.temp
+
+# --- Test Artifacts ---
+.pytest_cache/
+coverage.xml
+*.cover
+.hypothesis/
+
+# --- Specific to this project ---
+# Tutorial outputs
+tutorials/*/basic_llm_outputs.txt
+tutorials/*/rag_outputs.txt
+tutorials/*/*.db
+
+# Samples outputs
+samples/*/output/
+samples/*/logs/
+
+# Evaluation results
+evaluation/
+eval_results/
+
+# --- Exceptions: Keep these tracked ---
+!.gitignore
+!.gitkeep
+!README.md
+!LICENSE
+!requirements.txt
+!.env.example
+!docs/
+!tutorials/**/README.md
+!tutorials/**/*.py
+!tutorials/**/*.ipynb
+!samples/**/README.md
+!samples/**/*.py
+!scripts/
