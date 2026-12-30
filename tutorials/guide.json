@@ -1,0 +1,90 @@
+[
+  {
+    "title": "Basic LLM calls",
+    "file": "01_basic_llm_calls/basic_llm_calls.py",
+    "question": "Translate English to German: The house is wonderful.",
+    "label": "Max output tokens",
+    "value": 32,
+    "min": 1,
+    "max": 48,
+    "concept": "A language model generates tokens, one decision at a time. This encoder-decoder model reads the instruction once and selects the highest-scoring next token until it reaches an end marker or the budget.",
+    "task": "Lower the budget to 2. Restore it, then try another sentence. Compare truncation with an incorrect translation."
+  },
+  {
+    "title": "Retrieval-augmented generation",
+    "file": "02_rag_basics/rag_basics.py",
+    "question": "What city is the capital of France?",
+    "label": "Passages to retrieve",
+    "value": 1,
+    "min": 1,
+    "max": 3,
+    "concept": "Embed a question and each passage into vectors, rank by cosine similarity, then send the highest-ranked evidence to the generator. Check the retrieved source separately from the answer.",
+    "task": "Replace Paris with a fictional city in the evidence. Compare the ungrounded and grounded answers. Does either follow your edit?"
+  },
+  {
+    "title": "Hybrid retrieval",
+    "file": "03_advanced_rag/advanced_rag.py",
+    "question": "What is the access code?",
+    "label": "Semantic weight (%)",
+    "value": 60,
+    "min": 0,
+    "max": 100,
+    "concept": "Dense retrieval captures related meanings. Term coverage rewards literal matches. Here a weighted sum interpolates the two signals. Their scales differ, so tune the weight on validation questions.",
+    "task": "Compare 0 and 100 with the query “entry password”. Inspect which passage wins and whether the answer is supported."
+  },
+  {
+    "title": "Tool-using agent",
+    "file": "04_agentic_ai/agentic_ai.py",
+    "question": "What is the access code?",
+    "label": null,
+    "value": 0,
+    "min": 0,
+    "max": 0,
+    "concept": "An embedding router scores tool descriptions. An exact arithmetic grammar overrides the router when applicable. The host validates arguments and permits one read-only call.",
+    "task": "Try 18 * 7, then 5 / 0. Compare both traces with the handbook lookup. What does the model decide and what does code enforce?"
+  },
+  {
+    "title": "Agentic RAG",
+    "file": "05_agentic_rag/agentic_rag.py",
+    "question": "What is the access code?",
+    "label": "Search budget",
+    "value": 2,
+    "min": 1,
+    "max": 3,
+    "concept": "A retrieval agent searches, generates, then checks whether the answer appears in its evidence. It retries with a different ranking when the first attempt fails. A literal match alone cannot establish correctness.",
+    "task": "Ask about a topic missing from the passages, then add the fact to a new line. Compare stop reasons and search counts."
+  },
+  {
+    "title": "Multi-agent review",
+    "file": "06_multi_agent/multi_agent.py",
+    "question": "What is the access code?",
+    "label": "Researchers",
+    "value": 2,
+    "min": 1,
+    "max": 3,
+    "concept": "A supervisor delegates a different passage to each researcher. Each uses the same model independently. A deterministic reviewer checks literal support and ranks candidates. Shared weights can create correlated mistakes.",
+    "task": "Add a second passage with a conflicting access code. Increase the number of researchers. Inspect the competing answers before trusting a match."
+  },
+  {
+    "title": "Evaluate a RAG system",
+    "file": "07_evaluation/evaluation.py",
+    "question": "What is the access code?",
+    "label": "Recall at k",
+    "value": 1,
+    "min": 1,
+    "max": 3,
+    "concept": "Compare the top passages to a labeled source ID and the generated answer to a reference. The first passage is the labeled source for your custom case. Two fixed checks run alongside it.",
+    "task": "Change the expected answer to a wrong value and rerun. Notice how generator accuracy can fall while retrieval stays correct."
+  },
+  {
+    "title": "Serve and monitor RAG",
+    "file": "08_production/main.py",
+    "question": "What is the access code?",
+    "label": "Retrieved passages",
+    "value": 1,
+    "min": 1,
+    "max": 3,
+    "concept": "Run a FastAPI application in a test client with a fresh SQLite database. Index passages, query twice, then measure cache hits and inspect a rejected request. No public endpoint is opened by this lab.",
+    "task": "Change the evidence, then rerun. Compare cold and cached latency. Why must a document update invalidate the cached answer?"
+  }
+]

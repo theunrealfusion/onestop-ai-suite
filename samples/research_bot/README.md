@@ -1,3 +1,5 @@
+> **Design proposal.** The Python service and commands below describe a future extension. Run the [working local exercise](../README.md) with `node samples/run.mjs 2` from the repository root.
+
 # Research Bot
 
 An autonomous research agent that searches, retrieves, and synthesizes information into comprehensive reports.

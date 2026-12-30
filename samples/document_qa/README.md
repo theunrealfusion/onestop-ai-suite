@@ -1,3 +1,5 @@
+> **Design proposal.** The Python service and commands below describe a future extension. Run the [working local exercise](../README.md) with `node samples/run.mjs 1` from the repository root.
+
 # Document QA
 
 A document question-answering system that ingests documents and answers questions with citations.

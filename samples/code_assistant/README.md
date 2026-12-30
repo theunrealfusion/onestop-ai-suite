@@ -1,3 +1,5 @@
+> **Design proposal.** The Python service and commands below describe a future extension. Run the [working local exercise](../README.md) with `node samples/run.mjs 3` from the repository root.
+
 # Code Assistant
 
 An AI-powered coding assistant that helps write, debug, refactor, and document code.
