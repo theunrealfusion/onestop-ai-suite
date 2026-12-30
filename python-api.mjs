@@ -1,4 +1,5 @@
 import {spawn} from 'node:child_process'
+import {createInterface} from 'node:readline'
 import {existsSync, readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 
@@ -24,7 +25,7 @@ export async function pythonAPI(req,res,path,port){
     return reply(403,{error:'Use the local course origin.'})
   }
   if(path==='/api/python' && req.method==='GET'){
-    return reply(200,{lessons,ready:ready(),shared:{
+    return reply(200,{lessons,models:req.models||[],ready:ready(),shared:{
       'retrieval.py':read('retrieval.py'),'inference.py':read('inference.py'),
       'database.py':read('08_production/database.py'),'rag_service.py':read('08_production/rag_service.py')
     }})
@@ -47,32 +48,50 @@ export async function pythonAPI(req,res,path,port){
   if(!Number.isInteger(data?.number)||data.number<1||data.number>lessons.length){
     return reply(400,{error:'Select a listed lab.'})
   }
+  const remote=data.provider
+  if(remote && (req.headers.origin!=='http://'+host||!req.models?.some(x=>x.provider===remote)))
+    return reply(403,{error:'Cloud access unavailable. Refresh the available models.'})
   if(active>=2)return reply(429,{error:'Two labs are running. Try again shortly.'})
   active++
   // Only a fixed script can execute. Student input is data on stdin, never a command.
   const child=spawn(executable,['-X','utf8','tutorials/runner.py'],{
-    cwd:root,windowsHide:true,stdio:['pipe','pipe','pipe']
+    cwd:root,windowsHide:true,stdio:['pipe','pipe','pipe'],
+    env:{...process.env,GOOGLE_CLIENT_SECRET:undefined}
   })
-  const timer=setTimeout(()=>child.kill(),45000)
+  const controller=new AbortController()
+  const timer=setTimeout(()=>child.kill(),remote?90000:45000)
   res.on('close',()=>{if(!res.writableEnded)child.kill()})
   let output='',diagnostic=''
-  child.stdout.on('data',buf=>output+=buf)
+  let requests=0
+  createInterface({input:child.stdout}).on('line',async line=>{
+    if(!remote||!line.startsWith('GENERATE ')){output+=line;return}
+    try{
+      const {prompt,limit}=JSON.parse(line.slice(9))
+      if(++requests>3||!Number.isInteger(limit)||limit<1||limit>48||prompt.length>3000)
+        throw Error('Generation limit exceeded.')
+      const answer=await req.cloud(remote,prompt,limit,controller.signal)
+      child.stdin.write(JSON.stringify({answer})+'\n')
+    }catch(e){child.stdin.write(JSON.stringify({error:e.message})+'\n')}
+  })
   child.stderr.on('data',buf=>diagnostic+=buf)
   child.stdin.on('error',()=>{})
   child.on('error',err=>diagnostic=err.message)
   child.on('close',(code,signal)=>{
     clearTimeout(timer)
+    controller.abort()
     active--
     if(res.destroyed)return
     if(signal)return reply(504,{error:'Lab timed out. Use fewer or shorter passages.'})
     if(code===0){
       try{
         const result=JSON.parse(output)
+        if(remote)result.cloudCalls=requests
         return reply(result.error?422:200,result)
       }catch{}
     }
     console.error(diagnostic)
     reply(500,{error:'Python could not finish. Check the server terminal and Python setup in README.md.'})
   })
-  child.stdin.end(JSON.stringify(data))
+  child.stdin.write(JSON.stringify({...data,remote:Boolean(remote)})+'\n')
+  if(!remote)child.stdin.end()
 }

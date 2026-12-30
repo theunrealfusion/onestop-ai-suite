@@ -1,6 +1,7 @@
 """CPU inference for short English questions. No network calls at run time."""
 import json
 import re
+import sys
 import unicodedata
 from functools import lru_cache
 
@@ -24,8 +25,18 @@ def tokenizer():
     return sp.SentencePieceProcessor(model_file=str(CACHE / "spiece.model"))
 
 
+remote = False
+
+
 def generate(prompt, limit=32):
     """Encode once, then greedily decode until EOS or the token budget."""
+    if remote:
+        # The parent process owns provider credentials and validates the budget.
+        print("GENERATE " + json.dumps(dict(prompt=prompt, limit=limit)), flush=True)
+        reply = json.loads(sys.stdin.readline())
+        if "error" in reply:
+            raise ValueError(reply["error"])
+        return reply["answer"]
     tok = tokenizer()
     pieces = tok.encode(prompt)
     if len(pieces) > 511:

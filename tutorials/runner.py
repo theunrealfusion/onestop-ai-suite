@@ -63,7 +63,10 @@ def cli(number, run):
 
 if __name__ == "__main__":
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.readline())
+        if data.get("remote"):
+            import inference
+            inference.remote = True
         print(json.dumps(execute(data["number"], data)))
     except (KeyError, TypeError, ValueError) as e:
         print(json.dumps({"error": str(e)}))

@@ -5,6 +5,7 @@
 
 # --- Environment & Secrets ---
 .env
+.env.auth
 .env.local
 .env.*.local
 *.env

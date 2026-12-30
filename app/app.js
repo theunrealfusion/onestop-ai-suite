@@ -2,7 +2,7 @@ const $ = s=>document.querySelector(s)
 const main=$('main'), dialog=$('dialog')
 const esc = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pages={path:'Learning path',python:'Python labs',flask:'Playground',folder:'Projects',library:'Resources',bookmark:'Bookmarks',notes:'My notes',chart:'My progress'}
-const key='onestop.learning.v1'
+const key='onestop.learning.v1'+(identity.user?'.'+identity.user.id:'')
 const state={done:[],saved:[],notes:{},drafts:{},days:[],...JSON.parse(localStorage.getItem(key)||'{}')}
 const save=()=>localStorage.setItem(key,JSON.stringify(state))
 const pad=i=>String(i+1).padStart(2,'0')
@@ -19,9 +19,9 @@ let opened=new Set([lessons[next()]?.group||modules[0]]), current, page, cancelR
 function nav(){
  const links=names=>names.map(k=>`<a href="#${k}" class="${page===k?'active':''}">${icon(k)}${pages[k]}</a>`).join('')
  $('aside').innerHTML=`<a class="logo" href="#path"><svg width="34" height="36" viewBox="0 0 34 36" fill="none"><path d="M17 2 33 11 17 20 1 11Z" fill="#7955fa"/><path d="m1 16 16 9 16-9v6l-16 9-16-9Z" fill="#5334d7"/></svg>OneStop <span>AI</span></a>
- <nav><small>Learn</small>${links(['path','python','flask','folder','library'])}<small>Personal</small>${links(['bookmark','notes','chart'])}</nav>
+ <nav><small>Learn</small>${links(['path','python','flask','folder','library'])}<small>Personal</small>${links(['bookmark','notes','chart','account'])}${identity.user?.admin?links(['admin']):''}</nav>
  <div class="bottom"><a class="progress" href="#chart"><b>Course progress</b><strong>${pct()}%</strong><progress max="100" value="${pct()}"></progress>${state.done.length} of ${lessons.length} lessons completed</a>
- <a href="#chart" class="profile"><i>${icon('cap',22)}</i><div><b>Student</b><span>Local profile</span></div>${icon('right',16)}</a></div>`
+ <a href="#account" class="profile"><i>${icon('cap',22)}</i><div><b>${identity.user?.admin?'Admin':'Student'}</b><span>${esc(identity.user?.email||'Local profile')}</span></div>${icon('right',16)}</a></div>`
  $('header').innerHTML=`<button aria-label="Toggle sidebar" onclick="toggleMenu()">${icon('panel')}</button><span class="divider"></span><b>${pages[page]}</b>
  <button class="search" onclick="search()">${icon('search',17)}<span>Search lessons...</span><kbd>Ctrl K</kbd></button>
  <a href="#chart" class="streak" title="Consecutive days with completed lessons">${icon('flame')} ${streak()} day${streak()===1?'':'s'}</a>`

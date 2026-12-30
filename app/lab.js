@@ -111,7 +111,9 @@ function render(){
  page=type==='lesson'?'path':type==='project'?'folder':Object.hasOwn(pages,type)?type:'path'
  nav()
  document.title=pages[page]+' · OneStop AI'
- if(type==='python') pythonPage(i)
+ if(page==='account')account()
+ else if(page==='admin')admin()
+ else if(type==='python') pythonPage(i)
  else if(type==='flask' && !num) playground()
  else if(['lesson','flask','project'].includes(type)&&Number.isInteger(i)&&(type==='project'?projects:lessons)[i]) workspace(type,i)
  else if(page==='folder')main.innerHTML=heading('Projects','Start with the three practice projects, then train and evaluate a support classifier in the capstone.')+cards(projects,i=>'href="#project/'+i+'"')

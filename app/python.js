@@ -43,7 +43,7 @@ async function pythonPage(number){
  ${number===1?'':`<label>Knowledge base · one passage per line<textarea rows="5" name="documents" required>${docs.join('\n')}</textarea></label>`}
  ${number===7?'<label>Expected answer from passage 1<input required maxlength="150" name="expected" value="MANGO"></label>':''}
  ${label?`<label>${label} (${min}–${max})<input type="number" required name="value" min="${min}" max="${max}" value="${value}"></label>`:''}
- <div class="line"><button class="primary" ${ready?'':'disabled'}>${icon('play',16)} Run Python</button><button type="reset">${icon('reset',16)} Reset</button></div>
+ ${modelPicker(pythonData.models)}<div class="line"><button class="primary" ${ready?'':'disabled'}>${icon('play',16)} Run Python</button><button type="reset">${icon('reset',16)} Reset</button></div>
  </form><div id="pyout" aria-live="polite"></div>
  <details><summary>${icon('code')} Inspect Python source ${icon('down')}</summary>
  <div class="files"><select aria-label="Source file">${Object.keys(files).map(f=>'<option>'+f+'</option>').join('')}</select><pre>${esc(source)}</pre>
@@ -53,31 +53,10 @@ async function pythonPage(number){
  <a href="${number===8?'#folder':'#python/'+(number+1)}">${number===8?'Practice projects':'Next lab'} →</a></div></article>`
  $('.files select').onchange=e=>$('.files pre').textContent=files[e.target.value]
  const form=$('form'),out=$('#pyout')
- function clear(){out.innerHTML=''}
- form.onreset=clear
- form.oninput=clear
- form.onsubmit=async e=>{
-   e.preventDefault()
-   const data=Object.fromEntries(new FormData(form))
-   if(data.documents)data.documents=data.documents.split('\n').map(s=>s.trim()).filter(Boolean)
-   data.value=Number(data.value||0)
-   const controls=[...form.elements]
-   controls.forEach(c=>c.disabled=true)
-   out.innerHTML='<p>Loading local models and running Python…</p>'
-   try{
-     const response=await fetch('/api/python/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number,...data})})
-     const result=await response.json()
-     if(!response.ok)throw Error(result.error)
-     out.innerHTML=showPythonResult(result)+checkpoint(number)
-   }catch(error){out.innerHTML='<p class="card bad">'+esc(error.message)+'</p>'}
-   finally{
-     controls.forEach(c=>c.disabled=false)
-     if(out.isConnected)out.scrollIntoView({block:'nearest'})
-   }
- }
+ wireModels(form,pythonData.models,out,number)
 }
 function showPythonResult(r){
- return `<section class="card"><small>Python output · ${r.elapsed_ms} ms</small>
+ return `<section class="card"><small>Python output · ${r.elapsed_ms} ms ${r.cloudCalls===undefined?"":"· Cloud calls "+r.cloudCalls}</small>
  <h2>${esc(r.answer||'No text generated')}</h2>
  ${r.baseline===undefined?'':'<p>Without retrieval · '+esc(r.baseline)+'</p>'}
  ${r.sources?`<p>Context IDs · ${r.sources.join(', ')||'none'}<br>Literal answer matches · ${r.matches.join(', ')||'none'}</p>`:''}

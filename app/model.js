@@ -32,7 +32,7 @@ function train(text, epochs=60){
   return {words,logits,loss,totals}
 }
 function playground(){
- main.innerHTML=`<article>${heading('Language model playground','Train a word-level bigram model in your browser. Change the training text and see how it changes the next word.')}
+ main.innerHTML=`<article>${heading('Language model playground','Compare a prompt across models or train a word-level bigram model below.')}<div class="python" id="promptLab"></div>
  <section class="card"><h3>1. Training data</h3>
  <label>Use spaces between tokens. Try repeating “we test” three more times.
  <textarea rows="3" id="corpus" maxlength="4000">we build tools we test code we build models we test tools we build code we</textarea></label>
@@ -47,6 +47,7 @@ function playground(){
  <p>Training loss tells you how well the model fits this text. To test generalization, evaluate on a separate passage. This model sees only one previous word, so it can lose the thread of a sentence.</p>
  <a href="#lesson/5">Study the counting baseline →</a></section>
  <a class="primary" href="#flask/0">Open JavaScript examples ${icon('code')}</a></article>`
+ promptLab($('#promptLab'))
  const predict=$('#predict'),metrics=$('#metrics'),seed=$('#seed'),temp=$('#temp')
  $('#corpus').oninput=()=>{predict.hidden=true;metrics.textContent='Train again to use the edited text.'}
  $('#train').onclick=()=>{
